@@ -80,10 +80,9 @@ export default function Portfolio() {
           </div>
         </div>
 
-        {/* Portfolio Stack */}
-        <div className="space-y-12">
+        {/* Portfolio Cards Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {PORTFOLIO_DATA.map((item, index) => {
-            const isHovered = hoveredId === item.id;
             return (
               <motion.div
                 key={item.id}
@@ -93,71 +92,58 @@ export default function Portfolio() {
                 transition={{ duration: 0.6, delay: index * 0.1 }}
                 onMouseEnter={() => setHoveredId(item.id)}
                 onMouseLeave={() => setHoveredId(null)}
-                className="grid grid-cols-1 lg:grid-cols-12 gap-8 bg-gradient-to-b from-surface-card-grad-start to-surface-card-grad-end border border-border-subtle rounded-3xl p-6 md:p-8 hover:border-brand-teal/30 shadow-level-1 hover:shadow-level-2 transition-all duration-500 overflow-hidden relative group"
+                className="flex flex-col bg-gradient-to-b from-surface-card-grad-start to-surface-card-grad-end border border-border-subtle rounded-3xl p-5 hover:border-brand-teal/30 shadow-level-1 hover:shadow-level-2 transition-all duration-500 overflow-hidden relative group"
               >
-                {/* Floating neon accent glow inside the card */}
-                <div 
-                  className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-1000 blur-3xl pointer-events-none -z-10"
-                  style={{
-                    background: `radial-gradient(circle at 80% 20%, ${index === 0 ? '#1384a5' : index === 1 ? '#33bc67' : '#0f766e'}30 0%, transparent 50%)`
-                  }}
-                />
-
                 {/* Left Side: Interactive CSS Tech Showcase Mockup */}
-                <div className="lg:col-span-5 relative h-72 md:h-80 lg:h-auto min-h-[280px] rounded-2xl overflow-hidden flex flex-col justify-between p-6 border border-border-subtle shadow-inner"
+                <div className="relative h-64 rounded-2xl overflow-hidden flex flex-col justify-between p-5 border border-border-subtle shadow-inner mb-6"
                   style={{ background: item.imageUrl }}
                 >
                   {/* Mock browser header */}
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-red-500/50" />
-                      <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/50" />
-                      <span className="w-2.5 h-2.5 rounded-full bg-green-500/50" />
-                      <span className="text-[10px] font-mono text-slate-300 ml-2 bg-white/10 px-2 py-0.5 rounded border border-white/10 uppercase">
-                        {item.year} // active
+                      <span className="w-2 h-2 rounded-full bg-red-500/50" />
+                      <span className="w-2 h-2 rounded-full bg-yellow-500/50" />
+                      <span className="w-2 h-2 rounded-full bg-green-500/50" />
+                      <span className="text-[9px] font-mono text-slate-300 ml-2 bg-white/10 px-2 py-0.5 rounded border border-white/10 uppercase">
+                        {item.year}
                       </span>
                     </div>
                     <div className="text-gray-400">
-                      <Eye size={14} className="opacity-60" />
+                      <Eye size={12} className="opacity-60" />
                     </div>
                   </div>
 
                   {/* Centered Decorative Abstract Visual Layout */}
-                  <div className="relative my-4 flex items-center justify-center flex-grow">
-                    {/* Visual 1 (Circle Graph or Wave representation built inside Canvas/CSS) */}
+                  <div className="relative my-2 flex items-center justify-center flex-grow">
                     {item.id === 'aether' && (
-                      <div className="relative w-40 h-40 flex items-center justify-center">
+                      <div className="relative w-32 h-32 flex items-center justify-center">
                         <div className="absolute inset-0 border border-brand-teal/20 rounded-full animate-[spin_12s_linear_infinite]" />
                         <div className="absolute inset-2 border border-dashed border-brand-green/30 rounded-full animate-[spin_8s_linear_infinite_reverse]" />
                         <div className="absolute inset-8 bg-gradient-to-tr from-brand-teal/10 to-brand-green/10 rounded-full flex items-center justify-center shadow-lg backdrop-blur-sm border border-white/5">
-                          <TrendingUp size={24} className="text-brand-green" />
+                          <TrendingUp size={20} className="text-brand-green" />
                         </div>
                       </div>
                     )}
 
                     {item.id === 'veloce' && (
-                      <div className="flex flex-col gap-2.5 w-full max-w-[200px]">
+                      <div className="flex flex-col gap-2 w-full max-w-[160px]">
                         {[0.7, 0.4, 0.9, 0.55].map((w, i) => (
-                          <div key={i} className="h-4 bg-slate-950/60 rounded border border-white/5 overflow-hidden relative">
+                          <div key={i} className="h-3 bg-slate-950/60 rounded border border-white/5 overflow-hidden relative">
                             <div 
                               className="h-full bg-gradient-to-r from-brand-teal to-brand-green rounded-r transition-all duration-1000"
                               style={{ width: `${w * 100}%` }}
                             />
-                            <span className="absolute right-2 top-0.5 font-mono text-[9px] text-gray-400">
-                              CH-{i+1}
-                            </span>
                           </div>
                         ))}
                       </div>
                     )}
 
                     {item.id === 'luminary' && (
-                      <div className="relative w-full max-w-[220px] bg-slate-950/60 rounded-xl border border-white/5 p-4 font-mono text-[10px] text-brand-green space-y-1.5 shadow-xl">
+                      <div className="relative w-full max-w-[180px] bg-slate-950/60 rounded-xl border border-white/5 p-3 font-mono text-[9px] text-brand-green space-y-1.5 shadow-xl">
                         <div className="text-brand-teal flex items-center justify-between">
                           <span>&gt; COGNITIVE ENGINE</span>
-                          <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-ping" />
                         </div>
-                        <div className="text-slate-300 border-l border-brand-teal/30 pl-2 py-0.5 text-[9px]">
+                        <div className="text-slate-300 border-l border-brand-teal/30 pl-2 py-0.5 text-[8px]">
                           llm_cluster.orch()
                           <br />
                           state: OPTIMAL
@@ -170,39 +156,36 @@ export default function Portfolio() {
                   </div>
 
                   {/* Mock browser status footer */}
-                  <div className="flex items-center justify-between pt-4 border-t border-white/10 text-[9px] font-mono text-slate-400">
+                  <div className="flex items-center justify-between pt-3 border-t border-white/10 text-[8px] font-mono text-slate-400">
                     <span>REG: AP-SOUTHEAST-1</span>
-                    <span>SECURE PIPELINE // AES-256</span>
+                    <span>SECURE PIPELINE</span>
                   </div>
                 </div>
 
                 {/* Right Side: Copy & Telemetry Stats */}
-                <div className="lg:col-span-7 flex flex-col justify-between py-2">
+                <div className="flex flex-col flex-grow justify-between">
                   <div>
                     {/* Header line */}
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="text-xs font-mono font-semibold tracking-wider text-brand-teal uppercase">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-[10px] font-mono font-semibold tracking-wider text-brand-teal uppercase">
                         {item.category}
-                      </span>
-                      <span className="text-xs font-mono text-gray-500">
-                        EST. {item.year}
                       </span>
                     </div>
 
-                    <h3 className="font-display font-bold text-2xl md:text-3xl text-text-primary tracking-tight group-hover:text-brand-green transition-colors duration-300">
+                    <h3 className="font-display font-bold text-lg text-text-primary tracking-tight group-hover:text-brand-green transition-colors duration-300">
                       {item.title}
                     </h3>
 
-                    <p className="font-sans text-text-secondary mt-4 text-sm md:text-base leading-relaxed">
+                    <p className="font-sans text-text-secondary mt-3 text-xs leading-relaxed min-h-[64px]">
                       {item.description}
                     </p>
 
                     {/* Tech Stacks */}
-                    <div className="flex flex-wrap gap-2 mt-6">
+                    <div className="flex flex-wrap gap-1.5 mt-4">
                       {item.techTags.map((tech) => (
                         <span
                           key={tech}
-                          className="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-medium tracking-wide bg-surface-container border border-border-subtle text-text-primary"
+                          className="px-2 py-0.5 rounded text-[10px] font-mono font-medium tracking-wide bg-surface-container border border-border-subtle text-text-primary"
                         >
                           {tech}
                         </span>
@@ -211,22 +194,24 @@ export default function Portfolio() {
                   </div>
 
                   {/* Core Metrics Grid */}
-                  <div className="mt-8 pt-6 border-t border-border-subtle">
-                    <h4 className="text-[10px] font-mono uppercase tracking-wider text-text-muted mb-4">
-                      Verified Infrastructure Telemetry
-                    </h4>
-                    <div className="grid grid-cols-3 gap-4">
-                      {item.stats.map((stat) => (
-                        <div key={stat.label} className="bg-surface-container/40 border border-border-subtle rounded-xl p-3 md:p-4 text-center">
-                          <div className="font-display font-bold text-lg md:text-2xl text-gradient-cyan-blue">
+                  <div className="mt-6 pt-5 border-t border-border-subtle">
+                    <div className="grid grid-cols-3 gap-2">
+                      {item.stats.slice(0, 3).map((stat) => (
+                        <div key={stat.label} className="bg-surface-container/40 border border-border-subtle rounded-xl p-2 text-center flex flex-col justify-center">
+                          <span className="text-[8px] font-mono text-text-muted uppercase tracking-wider block mb-1">
+                            {stat.label.replace('Volume', '').replace('Throughput', '').replace(' SLA', '').replace(' Count', '')}
+                          </span>
+                          <span className="font-display font-bold text-xs text-gradient-cyan-blue">
                             {stat.value}
-                          </div>
-                          <div className="text-[9px] md:text-[10px] font-mono text-text-muted mt-1 uppercase tracking-wider">
-                            {stat.label}
-                          </div>
+                          </span>
                         </div>
                       ))}
                     </div>
+
+                    {/* Interactive Button */}
+                    <button className="w-full mt-5 py-2.5 rounded-xl bg-text-primary text-bg-base font-display font-bold text-xs hover:bg-brand-teal hover:text-white transition-all duration-300 cursor-pointer">
+                      Inspect Architecture
+                    </button>
                   </div>
                 </div>
               </motion.div>
