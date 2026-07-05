@@ -79,8 +79,8 @@ export default function Navbar({ activeSection, onNavigate, onOpenPlanner, theme
                   onClick={() => onNavigate(item.id)}
                   className={`relative font-sans text-[13px] sm:text-[14px] tracking-wide transition-all duration-300 cursor-pointer select-none
                     ${isActive
-                      ? 'dark:text-white text-text-primary font-medium'
-                      : 'dark:text-slate-400 text-text-secondary/70 hover:dark:text-white hover:text-text-primary'
+                      ? 'text-text-primary font-semibold'
+                      : 'text-text-secondary/70 hover:text-text-primary'
                     }`}
                 >
                   {item.label}
@@ -88,7 +88,7 @@ export default function Navbar({ activeSection, onNavigate, onOpenPlanner, theme
                   {isActive && (
                     <motion.div
                       layoutId="nav-active-dot"
-                      className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-brand-teal"
+                      className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-brand-teal"
                       transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                     />
                   )}
@@ -102,7 +102,7 @@ export default function Navbar({ activeSection, onNavigate, onOpenPlanner, theme
             {/* Theme toggle */}
             <button
               onClick={onToggleTheme}
-              className="p-1.5 rounded-full dark:text-slate-400 text-text-muted hover:dark:text-white hover:text-text-primary dark:hover:bg-white/5 hover:bg-black/5 transition-all cursor-pointer select-none shrink-0"
+              className="p-1.5 rounded-full text-text-muted hover:text-text-primary hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer select-none shrink-0"
               aria-label="Toggle Theme"
             >
               <motion.div
@@ -112,7 +112,7 @@ export default function Navbar({ activeSection, onNavigate, onOpenPlanner, theme
                 exit={{ rotate: 30, opacity: 0 }}
                 transition={{ duration: 0.3 }}
               >
-                {theme === 'light' ? <Sun size={14} /> : <Moon size={14} />}
+                {theme === 'light' ? <Sun size={14} className="text-text-primary" /> : <Moon size={14} className="text-text-primary" />}
               </motion.div>
             </button>
           </div>
