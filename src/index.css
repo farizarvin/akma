@@ -11,7 +11,7 @@
   --theme-surface-card: #ffffff;
   /* Define as RGB channels so Tailwind opacity modifiers (/10, /40) compile to valid CSS */
   --theme-surface-container-rgb: 229 238 255;
-  --theme-border-subtle-rgb: rgba(221, 229, 240, 0.4);
+  --theme-border-subtle-rgb: transparent;
   
   --theme-primary-brand-rgb: 0 100 127;
   --theme-secondary-brand-rgb: 0 109 53;
@@ -38,7 +38,7 @@
   --theme-surface-card: rgba(8, 14, 27, 0.75);
   /* Define as RGB channels */
   --theme-surface-container-rgb: 15 22 38;
-  --theme-border-subtle-rgb: 255 255 255 / 0.07;
+  --theme-border-subtle-rgb: transparent;
   
   --theme-primary-brand-rgb: 0 229 255;
   --theme-secondary-brand-rgb: 16 185 129;
