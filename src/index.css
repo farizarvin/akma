@@ -1,0 +1,138 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,700&display=swap');
+@import "tailwindcss";
+
+:root {
+  /* Light Mode - Corporate Modern with a Kinetic Edge */
+  --theme-bg-base: #f4f7fc;
+  --theme-text-primary: #0b1c30;
+  --theme-text-secondary: #3e484d;
+  --theme-text-muted: #6f797e;
+  
+  --theme-surface-card: #ffffff;
+  /* Define as RGB channels so Tailwind opacity modifiers (/10, /40) compile to valid CSS */
+  --theme-surface-container-rgb: 229 238 255;
+  --theme-border-subtle-rgb: rgba(221, 229, 240, 0.4);
+  
+  --theme-primary-brand-rgb: 0 100 127;
+  --theme-secondary-brand-rgb: 0 109 53;
+  
+  --theme-gradient-start: #1384a5;
+  --theme-gradient-end: #33bc67;
+  
+  --theme-shadow-level-1: 0 4px 20px rgba(19, 132, 165, 0.06);
+  --theme-shadow-level-2: 0 12px 30px rgba(19, 132, 165, 0.12);
+
+  --theme-noise-opacity: 0.012;
+  
+  --theme-surface-card-gradient-start: rgba(255, 255, 255, 0.9);
+  --theme-surface-card-gradient-end: rgba(255, 255, 255, 0.95);
+}
+
+.dark {
+  /* Dark Mode - Deep Immersive Dark */
+  --theme-bg-base: #060a10;
+  --theme-text-primary: #f0f4f8;
+  --theme-text-secondary: #94a3b8;
+  --theme-text-muted: #64748b;
+  
+  --theme-surface-card: rgba(8, 14, 27, 0.75);
+  /* Define as RGB channels */
+  --theme-surface-container-rgb: 15 22 38;
+  --theme-border-subtle-rgb: 255 255 255 / 0.07;
+  
+  --theme-primary-brand-rgb: 0 229 255;
+  --theme-secondary-brand-rgb: 16 185 129;
+  
+  --theme-gradient-start: #40a0c0;
+  --theme-gradient-end: #5cb484;
+  
+  --theme-shadow-level-1: 0 4px 20px rgba(0, 229, 255, 0.04);
+  --theme-shadow-level-2: 0 12px 40px rgba(0, 229, 255, 0.1);
+
+  --theme-noise-opacity: 0.022;
+  
+  --theme-surface-card-gradient-start: rgba(8, 14, 27, 0.8);
+  --theme-surface-card-gradient-end: rgba(3, 7, 18, 0.9);
+}
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Montserrat", sans-serif;
+  
+  /* Map RGB variables using rgb() to support tailwind v4 opacity modifier */
+  --color-brand-teal: rgb(var(--theme-primary-brand-rgb));
+  --color-brand-green: rgb(var(--theme-secondary-brand-rgb));
+  
+  --color-bg-base: var(--theme-bg-base);
+  --color-text-primary: var(--theme-text-primary);
+  --color-text-secondary: var(--theme-text-secondary);
+  --color-text-muted: var(--theme-text-muted);
+  --color-surface-card: var(--theme-surface-card);
+  --color-surface-container: rgb(var(--theme-surface-container-rgb));
+  --color-border-subtle: var(--theme-border-subtle-rgb);
+  
+  --color-gradient-start: var(--theme-gradient-start);
+  --color-gradient-end: var(--theme-gradient-end);
+
+  --shadow-level-1: var(--theme-shadow-level-1);
+  --shadow-level-2: var(--theme-shadow-level-2);
+  
+  --color-surface-card-grad-start: var(--theme-surface-card-gradient-start);
+  --color-surface-card-grad-end: var(--theme-surface-card-gradient-end);
+}
+
+/* Base resets & custom scrollbar */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-bg-base);
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg-base);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-surface-container);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-brand-teal);
+}
+
+/* Custom text and blur utilities */
+.text-gradient {
+  background: linear-gradient(135deg, var(--color-gradient-start) 0%, var(--color-gradient-end) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-cyan-blue {
+  background: linear-gradient(135deg, #38bdf8 0%, #0369a1 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Center spotlight breathing */
+@keyframes glow-breathe {
+  0%, 100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
