@@ -34,9 +34,9 @@ export default function Navbar({ activeSection, onNavigate, onOpenPlanner, theme
   ];
 
   // Scroll-aware glass opacity: more opaque when scrolled for readability
-  const glassOpacity = scrolled ? 0.82 : 0.55;
+  const glassOpacity = scrolled ? 0.92 : 0.82;
   const darkGlassBg = `rgba(6, 10, 16, ${glassOpacity})`;
-  const lightGlassBg = `rgba(255, 255, 255, ${scrolled ? 0.88 : 0.65})`;
+  const lightGlassBg = `rgba(255, 255, 255, ${glassOpacity})`;
 
   return (
     <header className="fixed top-0 left-0 w-full z-50 flex justify-center px-4 py-6 pointer-events-none">
@@ -51,15 +51,17 @@ export default function Navbar({ activeSection, onNavigate, onOpenPlanner, theme
           className="absolute -inset-2 rounded-full blur-[14px] -z-10 pointer-events-none transition-opacity duration-500"
           style={{
             background: 'linear-gradient(to right, var(--color-gradient-start), var(--color-gradient-end))',
-            opacity: scrolled ? 0.08 : 0.15,
+            opacity: theme === 'dark' ? (scrolled ? 0.08 : 0.15) : 0.05,
           }}
         />
 
         {/* Thin gradient border capsule */}
         <div
-          className="p-[1px] rounded-full transition-all duration-500"
+          className="p-[1px] rounded-full transition-all duration-500 shadow-[0_8px_30px_rgb(0,0,0,0.06)]"
           style={{
-            background: `linear-gradient(to right, rgba(64, 160, 192, ${scrolled ? 0.25 : 0.35}), rgba(92, 180, 132, ${scrolled ? 0.25 : 0.35}))`,
+            background: theme === 'dark' 
+              ? `linear-gradient(to right, rgba(64, 160, 192, ${scrolled ? 0.25 : 0.35}), rgba(92, 180, 132, ${scrolled ? 0.25 : 0.35}))`
+              : `linear-gradient(to right, rgba(19, 132, 165, 0.15), rgba(51, 188, 103, 0.15))`,
           }}
         >
           {/* Glass interior */}
