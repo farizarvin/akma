@@ -74,10 +74,6 @@ export default function Portfolio() {
               We do not build speculative products. Every line of code is measured by its latency, safety boundaries, and the performance value it drives to our clients.
             </p>
           </div>
-          <div className="flex items-center gap-2 text-xs font-mono text-text-muted border border-border-subtle bg-surface-card px-4 py-2 rounded-xl shadow-sm">
-            <Star size={12} className="text-brand-green animate-pulse" />
-            <span>3 Major Live Deployments</span>
-          </div>
         </div>
 
         {/* Portfolio Cards Grid */}
@@ -179,37 +175,12 @@ export default function Portfolio() {
                     <p className="font-sans text-text-secondary mt-3 text-xs leading-relaxed min-h-[64px]">
                       {item.description}
                     </p>
-
-                    {/* Tech Stacks */}
-                    <div className="flex flex-wrap gap-1.5 mt-4">
-                      {item.techTags.map((tech) => (
-                        <span
-                          key={tech}
-                          className="px-2 py-0.5 rounded text-[10px] font-mono font-medium tracking-wide bg-surface-container border border-border-subtle text-text-primary"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
                   </div>
 
                   {/* Core Metrics Grid */}
                   <div className="mt-6 pt-5 border-t border-border-subtle">
-                    <div className="grid grid-cols-3 gap-2">
-                      {item.stats.slice(0, 3).map((stat) => (
-                        <div key={stat.label} className="bg-surface-container/40 border border-border-subtle rounded-xl p-2 text-center flex flex-col justify-center">
-                          <span className="text-[8px] font-mono text-text-muted uppercase tracking-wider block mb-1">
-                            {stat.label.replace('Volume', '').replace('Throughput', '').replace(' SLA', '').replace(' Count', '')}
-                          </span>
-                          <span className="font-display font-bold text-xs text-gradient-cyan-blue">
-                            {stat.value}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-
                     {/* Interactive Button */}
-                    <button className="w-full mt-5 py-2.5 rounded-xl bg-text-primary text-bg-base font-display font-bold text-xs hover:bg-brand-teal hover:text-white transition-all duration-300 cursor-pointer">
+                    <button className="w-full py-2.5 rounded-xl bg-text-primary text-bg-base font-display font-bold text-xs hover:bg-brand-teal hover:text-white transition-all duration-300 cursor-pointer">
                       Inspect Architecture
                     </button>
                   </div>

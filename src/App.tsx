@@ -270,12 +270,14 @@ export default function App() {
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
           {/* Logo & Vision column */}
           <div className="space-y-4 md:col-span-1">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-teal to-brand-green flex items-center justify-center text-white font-extrabold text-sm">
-                K
-              </div>
+            <div className="flex items-center gap-3">
+              <img 
+                src="/assets/Logo.png" 
+                alt="Akma Digital Logo" 
+                className="w-8 h-8 object-contain"
+              />
               <span className="font-display font-bold tracking-tight text-text-primary text-base">
-                Kinetic<span className="text-brand-green">Logic</span>
+                Akma<span className="text-brand-green">Digital</span>
               </span>
             </div>
             <p className="font-sans text-xs text-gray-500 leading-relaxed">

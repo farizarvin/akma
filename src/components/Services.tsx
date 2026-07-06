@@ -161,30 +161,6 @@ export default function Services() {
           );
         })}
       </div>
-
-      {/* Tech Stack Trust Banner */}
-      <div className="mt-16 bg-surface-container/40 rounded-2xl border border-border-subtle p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-brand-green/10 flex items-center justify-center text-brand-green">
-            <CloudLightning size={20} className="animate-pulse" />
-          </div>
-          <div>
-            <h4 className="font-display text-sm font-semibold text-text-primary tracking-wide">
-              Engineering Excellence Audit Guarantee
-            </h4>
-            <p className="font-sans text-xs text-text-secondary mt-1">
-              Every system is audited for zero security vulnerability leaks and 99.99% uptime compliance.
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-4 items-center justify-center text-text-muted font-mono text-xs tracking-wider uppercase">
-          <span>ISO-27001</span>
-          <span className="text-brand-teal">•</span>
-          <span>SLA 99.99%</span>
-          <span className="text-brand-teal">•</span>
-          <span>CICD HARDENED</span>
-        </div>
-      </div>
     </section>
   );
 }
