@@ -4,7 +4,13 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useSpring,
+  MotionValue,
+} from 'motion/react';
 import { Sun, Moon } from 'lucide-react';
 
 interface NavbarProps {
@@ -15,290 +21,304 @@ interface NavbarProps {
   onToggleTheme: () => void;
 }
 
-export default function Navbar({ activeSection, onNavigate, onOpenPlanner, theme, onToggleTheme }: NavbarProps) {
-  const [scrolled, setScrolled] = useState(false);
-  const [lang, setLang] = useState<'id' | 'en'>('en');
+const BORDER_DARK = 'linear-gradient(to right, rgba(64,160,192,0.32), rgba(92,180,132,0.32))';
+const BORDER_LIGHT = 'linear-gradient(to right, rgba(19,132,165,0.18), rgba(51,188,103,0.18))';
 
+// ── Shared capsule border wrapper ──────────────────────────────
+function CapsuleWrap({
+  theme, shadow = true, children, progressVal,
+}: { theme: string; shadow?: boolean; children: React.ReactNode; progressVal?: any }) {
+  // Linearly transition border and shadow colors out to transparent as scroll progress advances
+  const borderOpacity = progressVal 
+    ? useTransform(progressVal, [0, 0.45], [1, 0]) 
+    : 1;
+
+  const shadowOpacity = progressVal 
+    ? useTransform(progressVal, [0, 0.35], [0.07, 0]) 
+    : 0.07;
+
+  const borderStyle = progressVal
+    ? useTransform(
+        progressVal,
+        [0, 0.45],
+        [
+          theme === 'dark' ? BORDER_DARK : BORDER_LIGHT,
+          'linear-gradient(to right, rgba(0,0,0,0), rgba(0,0,0,0))'
+        ]
+      )
+    : (theme === 'dark' ? BORDER_DARK : BORDER_LIGHT);
+
+  const shadowStyle = progressVal
+    ? useTransform(
+        progressVal,
+        [0, 0.35],
+        [
+          `0 6px 28px rgba(0,0,0,0.07)`,
+          `0 0px 0px rgba(0,0,0,0)`
+        ]
+      )
+    : (shadow ? `0 6px 28px rgba(0,0,0,0.07)` : 'none');
+
+  return (
+    <motion.div
+      className="p-[1px] rounded-full"
+      style={{ 
+        background: borderStyle,
+        boxShadow: shadowStyle
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export default function Navbar({
+  activeSection, onNavigate, theme, onToggleTheme,
+}: NavbarProps) {
+  const [lang, setLang] = useState<'id' | 'en'>('en');
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  // Track scroll position
+  const { scrollY } = useScroll();
+
+  // Raw 0→1 over first 80px of page scroll - very responsive
+  const rawProgress = useTransform(scrollY, [0, 80], [0, 1], { clamp: true });
+
+  // Extremely responsive scroll spring with higher stiffness and zero overshoot
+  const progress: MotionValue<number> = useSpring(rawProgress, {
+    stiffness: 120,
+    damping: 24,
+    mass: 0.5,
+  });
+
+  // Track boolean state for pointer-events and content swap
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    return progress.on('change', (v) => setIsScrolled(v > 0.85));
+  }, [progress]);
+
+  // ── Derived motion values ───────────────────────────────────
+  // Fade out standalone capsules immediately at the end of the slide, no lingering half-opacity blur
+  const sideOpacity  = useTransform(progress, [0, 0.8, 0.85], [1, 1, 0]);
+  
+  // Calculate window width safely
+  const [winWidth, setWinWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1200);
+  
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleResize = () => setWinWidth(window.innerWidth);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
+
+  // Distance from screen edges to center capsule edge
+  // Kapsul kiri ada di px-8 (32px) dari kiri. Lebarnya ~120px. 
+  // Center ada di 50% layar. Maka jarak geser kiri ke kanan = (winWidth / 2) - padding - half-capsule.
+  const slideDistanceLeft = winWidth / 2 - 32 - 60;
+  const slideDistanceRight = winWidth / 2 - 32 - 60;
+
+  const leftX        = useTransform(progress, [0, 0.85], [0, slideDistanceLeft]);
+  const rightX       = useTransform(progress, [0, 0.85], [0, -slideDistanceRight]);
+
+  // Wings that grow inside the center capsule only at the very end of scroll
+  const wingOpacity      = useTransform(progress, [0.85, 0.98, 1], [0, 0, 1]);
+  const logoWingW        = useTransform(progress, [0.85, 1], [0, 158]);
+  const actionsWingW     = useTransform(progress, [0.85, 1], [0, 128]);
+
+  // Inner padding/gap of center capsule (contracts slightly to make room for wings)
+  const innerPx = useTransform(progress, [0, 1], [28, 14]);
+  const innerGap = useTransform(progress, [0, 1], [28, 13]);
 
   const navItems = [
     { id: 'services', label: 'Services' },
     { id: 'portfolio', label: 'Portfolio' },
-    { id: 'about', label: 'About' },
-    { id: 'contact', label: 'Contact' },
+    { id: 'about',    label: 'About'    },
+    { id: 'contact',  label: 'Contact'  },
   ];
 
-  // Scroll-aware glass opacity: more opaque when scrolled for readability
-  const glassOpacity = scrolled ? 0.92 : 0.82;
-  const darkGlassBg = `rgba(6, 10, 16, ${glassOpacity})`;
-  const lightGlassBg = `rgba(255, 255, 255, ${glassOpacity})`;
+  const glassBg = theme === 'dark' ? 'rgba(6,10,16,0.88)' : 'rgba(255,255,255,0.88)';
 
+  // ── Micro helpers ───────────────────────────────────────────
+  const Divider = () => (
+    <div 
+      className="w-px h-3.5 shrink-0 mx-1.5" 
+      style={{ 
+        backgroundColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.25)' : 'rgba(0, 0, 0, 0.25)' 
+      }} 
+    />
+  );
+
+  const LangButtons = ({ small = false }: { small?: boolean }) => (
+    <div className={`flex items-center gap-1 font-mono font-bold ${small ? 'text-[10px]' : 'text-xs'}`}>
+      <button
+        onClick={() => setLang('id')}
+        className={`cursor-pointer transition-colors duration-200 ${lang === 'id' ? 'text-brand-teal' : 'text-text-muted hover:text-text-primary'}`}
+      >ID</button>
+      <span className="text-text-muted/30">/</span>
+      <button
+        onClick={() => setLang('en')}
+        className={`cursor-pointer transition-colors duration-200 ${lang === 'en' ? 'text-brand-teal' : 'text-text-muted hover:text-text-primary'}`}
+      >EN</button>
+    </div>
+  );
+
+  const ThemeBtn = ({ size = 14 }: { size?: number }) => (
+    <button
+      onClick={onToggleTheme}
+      className="p-1 rounded-full text-text-muted hover:text-text-primary transition-colors cursor-pointer shrink-0"
+      aria-label="Toggle Theme"
+    >
+      <motion.div
+        key={theme}
+        initial={{ rotate: -20, opacity: 0 }}
+        animate={{ rotate: 0, opacity: 1 }}
+        transition={{ duration: 0.25 }}
+      >
+        {theme === 'light'
+          ? <Sun  size={size} className="text-text-primary" />
+          : <Moon size={size} className="text-text-primary" />}
+      </motion.div>
+    </button>
+  );
+
+  // ── Render ──────────────────────────────────────────────────
   return (
-    <header className="fixed top-0 left-0 w-full z-50 flex justify-center px-4 py-6 pointer-events-none">
-      {scrolled ? (
-        /* ========================================================
-           SCROLLED STATE: Single Unified Transparent Fixed Capsule
-           ======================================================== */
-        <motion.div
-          key="scrolled-nav"
-          initial={{ opacity: 0, y: -20, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -20, scale: 0.95 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="relative pointer-events-auto transition-all duration-500"
-        >
-          {/* Outer glow halo */}
-          <div
-            className="absolute -inset-2 rounded-full blur-[14px] -z-10 pointer-events-none transition-opacity duration-500"
-            style={{
-              background: 'linear-gradient(to right, var(--color-gradient-start), var(--color-gradient-end))',
-              opacity: theme === 'dark' ? 0.08 : 0.04,
-            }}
-          />
+    <header className="fixed top-0 left-0 w-full z-50 pointer-events-none">
+      {/* Outer row — anchors left and right capsules */}
+      <div className="relative w-full flex items-center justify-between px-8 sm:px-10 py-5">
 
-          {/* Border capsule */}
-          <div
-            className="p-[1px] rounded-full transition-all duration-500 shadow-[0_8px_30px_rgb(0,0,0,0.06)]"
-            style={{
-              background: theme === 'dark' 
-                ? `linear-gradient(to right, rgba(64, 160, 192, 0.25), rgba(92, 180, 132, 0.25))`
-                : `linear-gradient(to right, rgba(19, 132, 165, 0.15), rgba(51, 188, 103, 0.15))`,
-            }}
-          >
-            {/* Interior Glass */}
-            <div
-              className="flex items-center gap-6 px-6 py-2.5 rounded-full backdrop-blur-2xl shadow-sm transition-all duration-500"
-              style={{
-                backgroundColor: theme === 'dark' ? darkGlassBg : lightGlassBg,
+        {/* ════ LEFT: Logo Capsule ════ */}
+        <motion.div
+          style={{
+            opacity: sideOpacity,
+            x: leftX,
+          }}
+          className={isScrolled ? 'pointer-events-none' : 'pointer-events-auto'}
+        >
+          <CapsuleWrap theme={theme} shadow={false} progressVal={progress}>
+            <motion.div
+              className="flex items-center gap-2.5 px-4 rounded-full h-[36px] justify-center"
+              style={{ 
+                backgroundColor: glassBg,
+                // Dynamically fade out the backdrop filter blur as it nears the center
+                backdropFilter: useTransform(progress, [0, 0.7], ['blur(16px)', 'blur(0px)']),
+                WebkitBackdropFilter: useTransform(progress, [0, 0.7], ['blur(16px)', 'blur(0px)'])
               }}
             >
-              {/* Logo block */}
-              <div className="flex items-center gap-2 select-none pr-1">
-                <img 
-                  src="/assets/Logo.png" 
-                  alt="Akma Digital Logo" 
-                  className="w-6 h-6 object-contain"
-                />
-                <span className="font-display font-bold tracking-tight text-text-primary text-xs sm:text-sm">
-                  Akma <span className="text-brand-green">Digital</span>
-                </span>
-              </div>
+              <img
+                src="/assets/Logo.png"
+                alt="Akma Digital Logo"
+                className="w-5 h-5 object-contain flex-shrink-0"
+              />
+              <span className="font-display font-bold tracking-tight text-text-primary text-[12px] whitespace-nowrap">
+                Akma <span className="text-brand-green">Digital</span>
+              </span>
+            </motion.div>
+          </CapsuleWrap>
+        </motion.div>
 
-              {/* Divider */}
-              <div className="w-[1px] h-3.5 dark:bg-white/10 bg-black/10 shrink-0" />
+        {/* ════ CENTER: Nav Capsule — permanently absolute-centered ════ */}
+        <div className="absolute left-1/2 top-0 h-full flex items-center -translate-x-1/2 pointer-events-auto">
+          <CapsuleWrap theme={theme}>
+            <div
+              className="flex items-center rounded-full backdrop-blur-2xl overflow-hidden h-[36px]"
+              style={{ backgroundColor: glassBg }}
+            >
 
-              {/* Menu Pages Links */}
-              <div className="flex items-center gap-4 sm:gap-5">
+              {/* ── Logo wing (slides in from left when merged) ── */}
+              <motion.div
+                style={{ maxWidth: logoWingW, opacity: wingOpacity }}
+                className="overflow-hidden flex-shrink-0"
+              >
+                <div className="flex items-center gap-2 pl-4 pr-1 whitespace-nowrap">
+                  <img
+                    src="/assets/Logo.png"
+                    alt=""
+                    className="w-[18px] h-[18px] object-contain flex-shrink-0"
+                  />
+                  <span className="font-display font-bold text-text-primary text-[11px] tracking-tight">
+                    Akma <span className="text-brand-green">Digital</span>
+                  </span>
+                  <Divider />
+                </div>
+              </motion.div>
+
+              {/* ── Nav links (always visible, padding/gap animate) ── */}
+              <motion.div
+                className="flex items-center whitespace-nowrap"
+                style={{
+                  paddingLeft: innerPx,
+                  paddingRight: innerPx,
+                  gap: innerGap,
+                }}
+              >
                 {navItems.map((item) => {
                   const isActive = activeSection === item.id;
                   return (
                     <button
                       key={item.id}
                       onClick={() => onNavigate(item.id)}
-                      className={`relative font-sans text-[12px] sm:text-[13px] tracking-wide transition-all duration-300 cursor-pointer select-none
+                      className={`relative font-sans text-[11px] sm:text-[12px] tracking-wide transition-colors
+                        duration-200 cursor-pointer select-none whitespace-nowrap
                         ${isActive
                           ? 'text-text-primary font-semibold'
-                          : 'text-text-secondary/70 hover:text-text-primary'
-                        }`}
+                          : 'text-text-secondary/70 hover:text-text-primary'}`}
                     >
                       {item.label}
                       {isActive && (
                         <motion.div
-                          layoutId="nav-active-dot-scroll"
+                          layoutId="nav-dot"
                           className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-brand-teal"
-                          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                          transition={{ type: 'spring', stiffness: 300, damping: 28 }}
                         />
                       )}
                     </button>
                   );
                 })}
-              </div>
+              </motion.div>
 
-              {/* Divider */}
-              <div className="w-[1px] h-3.5 dark:bg-white/10 bg-black/10 shrink-0" />
-
-              {/* Language Selector */}
-              <div className="flex items-center gap-1 text-[10px] font-mono font-bold">
-                <button 
-                  onClick={() => setLang('id')} 
-                  className={`transition-colors cursor-pointer ${lang === 'id' ? 'text-brand-teal' : 'text-text-muted hover:text-text-primary'}`}
-                >
-                  ID
-                </button>
-                <span className="text-text-muted/30">/</span>
-                <button 
-                  onClick={() => setLang('en')} 
-                  className={`transition-colors cursor-pointer ${lang === 'en' ? 'text-brand-teal' : 'text-text-muted hover:text-text-primary'}`}
-                >
-                  EN
-                </button>
-              </div>
-
-              {/* Divider */}
-              <div className="w-[1px] h-3.5 dark:bg-white/10 bg-black/10 shrink-0" />
-
-              {/* Theme toggle */}
-              <button
-                onClick={onToggleTheme}
-                className="p-1 rounded-full text-text-muted hover:text-text-primary hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer shrink-0"
-                aria-label="Toggle Theme"
+              {/* ── Actions wing (slides in from right when merged) ── */}
+              <motion.div
+                style={{ maxWidth: actionsWingW, opacity: wingOpacity }}
+                className="overflow-hidden flex-shrink-0"
               >
-                <motion.div
-                  key={theme}
-                  initial={{ rotate: -30, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={{ rotate: 30, opacity: 0 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  {theme === 'light' ? <Sun size={12} className="text-text-primary" /> : <Moon size={12} className="text-text-primary" />}
-                </motion.div>
-              </button>
-            </div>
-          </div>
-        </motion.div>
-      ) : (
-        /* ========================================================
-           UNSCROLLED STATE: Split Standalone Capsules
-           ======================================================== */
-        <div className="w-full flex items-center justify-between px-2 sm:px-8 pointer-events-none">
-          {/* Logo Branding */}
-          <div className="pointer-events-auto select-none">
-            <div
-              className="p-[1px] rounded-full transition-all duration-500 shadow-[0_8px_30px_rgb(0,0,0,0.06)]"
-              style={{
-                background: theme === 'dark' 
-                  ? `linear-gradient(to right, rgba(64, 160, 192, 0.35), rgba(92, 180, 132, 0.35))`
-                  : `linear-gradient(to right, rgba(19, 132, 165, 0.15), rgba(51, 188, 103, 0.15))`,
-              }}
-            >
-              <div
-                className="flex items-center gap-3 px-5 py-2.5 rounded-full backdrop-blur-2xl transition-all duration-500"
-                style={{
-                  backgroundColor: theme === 'dark' ? darkGlassBg : lightGlassBg,
-                }}
-              >
-                <img 
-                  src="/assets/Logo.png" 
-                  alt="Akma Digital Logo" 
-                  className="w-9 h-9 object-contain"
-                />
-                <span className="font-display font-bold tracking-tight text-text-primary text-sm sm:text-base pr-1">
-                  Akma <span className="text-brand-green">Digital</span>
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Menu Pages (Centered) */}
-          <div className="absolute left-1/2 -translate-x-1/2 flex justify-center pointer-events-none">
-            <motion.div
-              initial={{ opacity: 0, y: -20, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="relative pointer-events-auto transition-all duration-500"
-            >
-              <div
-                className="p-[1px] rounded-full transition-all duration-500 shadow-[0_8px_30px_rgb(0,0,0,0.06)]"
-                style={{
-                  background: theme === 'dark' 
-                    ? `linear-gradient(to right, rgba(64, 160, 192, 0.25), rgba(92, 180, 132, 0.25))`
-                    : `linear-gradient(to right, rgba(19, 132, 165, 0.15), rgba(51, 188, 103, 0.15))`,
-                }}
-              >
-                <div
-                  className="flex items-center gap-5 sm:gap-7 px-7 py-3 rounded-full backdrop-blur-2xl shadow-sm transition-all duration-500"
-                  style={{
-                    backgroundColor: theme === 'dark' ? darkGlassBg : lightGlassBg,
-                  }}
-                >
-                  {navItems.map((item) => {
-                    const isActive = activeSection === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        onClick={() => onNavigate(item.id)}
-                        className={`relative font-sans text-[13px] sm:text-[14px] tracking-wide transition-all duration-300 cursor-pointer select-none
-                          ${isActive
-                            ? 'text-text-primary font-semibold'
-                            : 'text-text-secondary/70 hover:text-text-primary'
-                          }`}
-                      >
-                        {item.label}
-                        {isActive && (
-                          <motion.div
-                            layoutId="nav-active-dot"
-                            className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-brand-teal"
-                            transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                          />
-                        )}
-                      </button>
-                    );
-                  })}
+                <div className="flex items-center gap-2 pl-1 pr-4 whitespace-nowrap">
+                  <Divider />
+                  <LangButtons small />
+                  <Divider />
+                  <ThemeBtn size={10} />
                 </div>
-              </div>
-            </motion.div>
-          </div>
+              </motion.div>
 
-          {/* Actions (Language & Toggle) */}
-          <div className="pointer-events-auto select-none">
-            <div
-              className="p-[1px] rounded-full transition-all duration-500 shadow-[0_8px_30px_rgb(0,0,0,0.06)]"
-              style={{
-                background: theme === 'dark' 
-                  ? `linear-gradient(to right, rgba(64, 160, 192, 0.35), rgba(92, 180, 132, 0.35))`
-                  : `linear-gradient(to right, rgba(19, 132, 165, 0.15), rgba(51, 188, 103, 0.15))`,
-              }}
-            >
-              <div
-                className="flex items-center gap-3 px-4 py-2 rounded-full backdrop-blur-2xl transition-all duration-500"
-                style={{
-                  backgroundColor: theme === 'dark' ? darkGlassBg : lightGlassBg,
-                }}
-              >
-                <div className="flex items-center gap-1.5 text-xs font-mono font-bold">
-                  <button 
-                    onClick={() => setLang('id')} 
-                    className={`transition-colors cursor-pointer ${lang === 'id' ? 'text-brand-teal' : 'text-text-muted hover:text-text-primary'}`}
-                  >
-                    ID
-                  </button>
-                  <span className="text-text-muted/30">/</span>
-                  <button 
-                    onClick={() => setLang('en')} 
-                    className={`transition-colors cursor-pointer ${lang === 'en' ? 'text-brand-teal' : 'text-text-muted hover:text-text-primary'}`}
-                  >
-                    EN
-                  </button>
-                </div>
-
-                <div className="w-[1px] h-3.5 dark:bg-white/10 bg-black/10 shrink-0" />
-
-                <button
-                  onClick={onToggleTheme}
-                  className="p-1 rounded-full text-text-muted hover:text-text-primary hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer shrink-0"
-                  aria-label="Toggle Theme"
-                >
-                  <motion.div
-                    key={theme}
-                    initial={{ rotate: -30, opacity: 0 }}
-                    animate={{ rotate: 0, opacity: 1 }}
-                    exit={{ rotate: 30, opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    {theme === 'light' ? <Sun size={14} className="text-text-primary" /> : <Moon size={14} className="text-text-primary" />}
-                  </motion.div>
-                </button>
-              </div>
             </div>
-          </div>
+          </CapsuleWrap>
         </div>
-      )}
+
+        {/* ════ RIGHT: Actions Capsule ════ */}
+        <motion.div
+          style={{
+            opacity: sideOpacity,
+            x: rightX,
+          }}
+          className={isScrolled ? 'pointer-events-none' : 'pointer-events-auto'}
+        >
+          <CapsuleWrap theme={theme} shadow={false} progressVal={progress}>
+            <motion.div
+              className="flex items-center gap-2.5 px-4 rounded-full h-[36px] justify-center"
+              style={{ 
+                backgroundColor: glassBg,
+                // Dynamically fade out the backdrop filter blur as it nears the center
+                backdropFilter: useTransform(progress, [0, 0.7], ['blur(16px)', 'blur(0px)']),
+                WebkitBackdropFilter: useTransform(progress, [0, 0.7], ['blur(16px)', 'blur(0px)'])
+              }}
+            >
+              <LangButtons />
+              <Divider />
+              <ThemeBtn size={12} />
+            </motion.div>
+          </CapsuleWrap>
+        </motion.div>
+
+      </div>
     </header>
   );
 }
