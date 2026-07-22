@@ -10,8 +10,9 @@ import {
   useTransform,
   useSpring,
   MotionValue,
+  AnimatePresence
 } from 'motion/react';
-import { Sun, Moon } from 'lucide-react';
+import { Sun, Moon, Menu, X } from 'lucide-react';
 
 interface NavbarProps {
   activeSection: string;
@@ -24,10 +25,6 @@ interface NavbarProps {
 const BORDER_DARK = 'linear-gradient(to right, rgba(64,160,192,0.32), rgba(92,180,132,0.32))';
 const BORDER_LIGHT = 'linear-gradient(to right, rgba(19,132,165,0.18), rgba(51,188,103,0.18))';
 
-// ── Shared capsule border wrapper ──────────────────────────────
-// Border/shadow stay constant; visibility of the whole capsule is controlled
-// by the parent's opacity instead, so there is a single fade timeline per
-// element (no independent transforms fighting each other).
 function CapsuleWrap({
   theme, shadow = true, children,
 }: { theme: string; shadow?: boolean; children: React.ReactNode }) {
@@ -49,6 +46,7 @@ export default function Navbar({
 }: NavbarProps) {
   const [lang, setLang] = useState<'id' | 'en'>('en');
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Track scroll position
   const { scrollY } = useScroll();
@@ -56,47 +54,36 @@ export default function Navbar({
   // Raw 0→1 over first 80px of page scroll - very responsive
   const rawProgress = useTransform(scrollY, [0, 80], [0, 1], { clamp: true });
 
-  // Extremely responsive scroll spring with higher stiffness and zero overshoot
   const progress: MotionValue<number> = useSpring(rawProgress, {
     stiffness: 120,
     damping: 24,
     mass: 0.5,
   });
 
-  // Track boolean state for pointer-events on the now-invisible side capsules
   useEffect(() => {
     return progress.on('change', (v) => setIsScrolled(v > 0.5));
   }, [progress]);
 
-  // ── Derived motion values ───────────────────────────────────
-  // Side capsules simply fade out in place — they never move, so they can
-  // never cross paths with (and overlap) the center capsule's content.
   const sideOpacity = useTransform(progress, [0, 0.5], [1, 0]);
 
-  // Wings grow inside the center capsule on the same overall timeline. Any
-  // overlap in time with the side fade-out is fine since they live in a
-  // different screen position (center vs. edges), so nothing can collide.
   const wingOpacity  = useTransform(progress, [0.2, 0.7], [0, 1]);
-  const logoWingW    = useTransform(progress, [0.2, 0.7], [0, 158]);
-  const actionsWingW = useTransform(progress, [0.2, 0.7], [0, 128]);
+  const logoWingW    = useTransform(progress, [0.2, 0.7], [0, 185]);
+  const actionsWingW = useTransform(progress, [0.2, 0.7], [0, 145]);
 
-  // Inner padding/gap of center capsule (contracts slightly to make room for wings)
-  const innerPx = useTransform(progress, [0, 1], [28, 14]);
-  const innerGap = useTransform(progress, [0, 1], [28, 13]);
+  const innerPx = useTransform(progress, [0, 1], [36, 20]);
+  const innerGap = useTransform(progress, [0, 1], [32, 18]);
 
   const navItems = [
     { id: 'services', label: 'Services' },
     { id: 'portfolio', label: 'Portfolio' },
-    { id: 'about',    label: 'About'    },
-    { id: 'contact',  label: 'Contact'  },
+    { id: 'contact',   label: 'Contact'   },
   ];
 
-  const glassBg = theme === 'dark' ? 'rgba(6,10,16,0.88)' : 'rgba(255,255,255,0.88)';
+  const glassBg = theme === 'dark' ? 'rgba(6,10,16,0.92)' : 'rgba(255,255,255,0.92)';
 
-  // ── Micro helpers ───────────────────────────────────────────
   const Divider = () => (
     <div 
-      className="w-px h-3.5 shrink-0 mx-1.5" 
+      className="w-px h-4 shrink-0 mx-1.5 sm:mx-2" 
       style={{ 
         backgroundColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.25)' : 'rgba(0, 0, 0, 0.25)' 
       }} 
@@ -104,23 +91,23 @@ export default function Navbar({
   );
 
   const LangButtons = ({ small = false }: { small?: boolean }) => (
-    <div className={`flex items-center gap-1 font-mono font-bold ${small ? 'text-[10px]' : 'text-xs'}`}>
+    <div className={`flex items-center gap-1 font-mono font-bold ${small ? 'text-xs' : 'text-xs'}`}>
       <button
         onClick={() => setLang('id')}
-        className={`cursor-pointer transition-colors duration-200 ${lang === 'id' ? 'text-brand-teal' : 'text-text-muted hover:text-text-primary'}`}
+        className={`cursor-pointer transition-colors duration-200 ${lang === 'id' ? 'text-brand-teal font-extrabold' : 'text-text-muted hover:text-text-primary'}`}
       >ID</button>
       <span className="text-text-muted/30">/</span>
       <button
         onClick={() => setLang('en')}
-        className={`cursor-pointer transition-colors duration-200 ${lang === 'en' ? 'text-brand-teal' : 'text-text-muted hover:text-text-primary'}`}
+        className={`cursor-pointer transition-colors duration-200 ${lang === 'en' ? 'text-brand-teal font-extrabold' : 'text-text-muted hover:text-text-primary'}`}
       >EN</button>
     </div>
   );
 
-  const ThemeBtn = ({ size = 14 }: { size?: number }) => (
+  const ThemeBtn = ({ size = 16 }: { size?: number }) => (
     <button
       onClick={onToggleTheme}
-      className="p-1 rounded-full text-text-muted hover:text-text-primary transition-colors cursor-pointer shrink-0"
+      className="p-1.5 rounded-full text-text-muted hover:text-text-primary transition-colors cursor-pointer shrink-0"
       aria-label="Toggle Theme"
     >
       <motion.div
@@ -136,11 +123,91 @@ export default function Navbar({
     </button>
   );
 
-  // ── Render ──────────────────────────────────────────────────
+  const handleMobileNavClick = (id: string) => {
+    onNavigate(id);
+    setIsMobileMenuOpen(false);
+  };
+
   return (
     <header className="fixed top-0 left-0 w-full z-50 pointer-events-none">
-      {/* Outer row — anchors left and right capsules */}
-      <div className="relative w-full flex items-center justify-between px-8 sm:px-10 py-5">
+      
+      {/* ═════════════════════════════════════════════════════════
+          MOBILE NAVBAR (< md / < 768px): Single Clean Floating Capsule
+          ═════════════════════════════════════════════════════════ */}
+      <div className="md:hidden w-full px-4 py-3 pointer-events-auto">
+        <CapsuleWrap theme={theme}>
+          <div
+            className="flex items-center justify-between px-4 h-[46px] rounded-full backdrop-blur-xl"
+            style={{ backgroundColor: glassBg }}
+          >
+            {/* Left: Brand Logo */}
+            <div 
+              onClick={() => handleMobileNavClick('hero')} 
+              className="flex items-center gap-2 cursor-pointer"
+            >
+              <img
+                src="/assets/Logo.png"
+                alt="Akma Digital Logo"
+                className="w-5 h-5 object-contain shrink-0"
+              />
+              <span className="font-display font-bold tracking-tight text-text-primary text-xs whitespace-nowrap">
+                Akma <span className="text-brand-green">Digital</span>
+              </span>
+            </div>
+
+            {/* Right: Lang, Theme & Hamburger */}
+            <div className="flex items-center gap-1.5">
+              <LangButtons small />
+              <Divider />
+              <ThemeBtn size={15} />
+              <button
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className="p-1.5 rounded-full text-text-primary hover:bg-surface-container transition-colors cursor-pointer shrink-0"
+                aria-label="Toggle Navigation Menu"
+              >
+                {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+              </button>
+            </div>
+          </div>
+        </CapsuleWrap>
+
+        {/* Mobile Dropdown Menu Overlay */}
+        <AnimatePresence>
+          {isMobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -10, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 0.98 }}
+              transition={{ duration: 0.2 }}
+              className="mt-2 p-4 rounded-2xl border border-border-subtle bg-surface-card shadow-2xl backdrop-blur-2xl pointer-events-auto space-y-2"
+              style={{ backgroundColor: glassBg }}
+            >
+              {navItems.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => handleMobileNavClick(item.id)}
+                    className={`w-full text-left px-4 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition-all cursor-pointer flex items-center justify-between ${
+                      isActive
+                        ? 'bg-brand-teal text-white shadow-sm'
+                        : 'text-text-primary hover:bg-surface-container'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {isActive && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                  </button>
+                );
+              })}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* ═════════════════════════════════════════════════════════
+          DESKTOP NAVBAR (≥ md): 3-Capsule Merging Glassbar
+          ═════════════════════════════════════════════════════════ */}
+      <div className="hidden md:flex relative w-full items-center justify-between px-8 sm:px-10 py-5">
 
         {/* ════ LEFT: Logo Capsule ════ */}
         <motion.div
@@ -149,10 +216,9 @@ export default function Navbar({
         >
           <CapsuleWrap theme={theme} shadow={false}>
             <motion.div
-              className="flex items-center gap-2.5 px-4 rounded-full h-[36px] justify-center"
+              className="flex items-center gap-3 px-5 rounded-full h-[46px] justify-center"
               style={{
                 backgroundColor: glassBg,
-                // Dynamically fade out the backdrop filter blur as it nears the center
                 backdropFilter: useTransform(progress, [0, 0.5], ['blur(16px)', 'blur(0px)']),
                 WebkitBackdropFilter: useTransform(progress, [0, 0.5], ['blur(16px)', 'blur(0px)'])
               }}
@@ -160,42 +226,42 @@ export default function Navbar({
               <img
                 src="/assets/Logo.png"
                 alt="Akma Digital Logo"
-                className="w-5 h-5 object-contain flex-shrink-0"
+                className="w-6 h-6 object-contain flex-shrink-0"
               />
-              <span className="font-display font-bold tracking-tight text-text-primary text-[12px] whitespace-nowrap">
+              <span className="font-display font-bold tracking-tight text-text-primary text-sm whitespace-nowrap">
                 Akma <span className="text-brand-green">Digital</span>
               </span>
             </motion.div>
           </CapsuleWrap>
         </motion.div>
 
-        {/* ════ CENTER: Nav Capsule — permanently absolute-centered ════ */}
+        {/* ════ CENTER: Nav Capsule ════ */}
         <div className="absolute left-1/2 top-0 h-full flex items-center -translate-x-1/2 pointer-events-auto">
           <CapsuleWrap theme={theme}>
             <div
-              className="flex items-center rounded-full backdrop-blur-2xl overflow-hidden h-[36px]"
+              className="flex items-center rounded-full backdrop-blur-2xl overflow-hidden h-[46px]"
               style={{ backgroundColor: glassBg }}
             >
 
-              {/* ── Logo wing (slides in from left when merged) ── */}
+              {/* Logo wing */}
               <motion.div
                 style={{ maxWidth: logoWingW, opacity: wingOpacity }}
                 className="overflow-hidden flex-shrink-0"
               >
-                <div className="flex items-center gap-2 pl-4 pr-1 whitespace-nowrap">
+                <div className="flex items-center gap-2.5 pl-5 pr-1 whitespace-nowrap">
                   <img
                     src="/assets/Logo.png"
                     alt=""
-                    className="w-[18px] h-[18px] object-contain flex-shrink-0"
+                    className="w-5 h-5 object-contain flex-shrink-0"
                   />
-                  <span className="font-display font-bold text-text-primary text-[11px] tracking-tight">
+                  <span className="font-display font-bold text-text-primary text-xs tracking-tight">
                     Akma <span className="text-brand-green">Digital</span>
                   </span>
                   <Divider />
                 </div>
               </motion.div>
 
-              {/* ── Nav links (always visible, padding/gap animate) ── */}
+              {/* Nav links */}
               <motion.div
                 className="flex items-center whitespace-nowrap"
                 style={{
@@ -210,17 +276,17 @@ export default function Navbar({
                     <button
                       key={item.id}
                       onClick={() => onNavigate(item.id)}
-                      className={`relative font-sans text-[11px] sm:text-[12px] tracking-wide transition-colors
-                        duration-200 cursor-pointer select-none whitespace-nowrap
+                      className={`relative font-sans text-xs sm:text-sm tracking-wide transition-colors
+                        duration-200 cursor-pointer select-none whitespace-nowrap py-1
                         ${isActive
-                          ? 'text-text-primary font-semibold'
+                          ? 'text-text-primary font-bold'
                           : 'text-text-secondary/70 hover:text-text-primary'}`}
                     >
                       {item.label}
                       {isActive && (
                         <motion.div
                           layoutId="nav-dot"
-                          className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-brand-teal"
+                          className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-brand-teal"
                           transition={{ type: 'spring', stiffness: 300, damping: 28 }}
                         />
                       )}
@@ -229,16 +295,16 @@ export default function Navbar({
                 })}
               </motion.div>
 
-              {/* ── Actions wing (slides in from right when merged) ── */}
+              {/* Actions wing */}
               <motion.div
                 style={{ maxWidth: actionsWingW, opacity: wingOpacity }}
                 className="overflow-hidden flex-shrink-0"
               >
-                <div className="flex items-center gap-2 pl-1 pr-4 whitespace-nowrap">
+                <div className="flex items-center gap-2 pl-1 pr-5 whitespace-nowrap">
                   <Divider />
                   <LangButtons small />
                   <Divider />
-                  <ThemeBtn size={10} />
+                  <ThemeBtn size={14} />
                 </div>
               </motion.div>
 
@@ -253,17 +319,16 @@ export default function Navbar({
         >
           <CapsuleWrap theme={theme} shadow={false}>
             <motion.div
-              className="flex items-center gap-2.5 px-4 rounded-full h-[36px] justify-center"
+              className="flex items-center gap-3 px-5 rounded-full h-[46px] justify-center"
               style={{
                 backgroundColor: glassBg,
-                // Dynamically fade out the backdrop filter blur as it nears the center
                 backdropFilter: useTransform(progress, [0, 0.5], ['blur(16px)', 'blur(0px)']),
                 WebkitBackdropFilter: useTransform(progress, [0, 0.5], ['blur(16px)', 'blur(0px)'])
               }}
             >
               <LangButtons />
               <Divider />
-              <ThemeBtn size={12} />
+              <ThemeBtn size={16} />
             </motion.div>
           </CapsuleWrap>
         </motion.div>
