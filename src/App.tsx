@@ -15,8 +15,7 @@ import {
 import Navbar from './components/Navbar';
 import ParticleCanvas from './components/ParticleCanvas';
 import Services from './components/Services';
-import Portfolio from './components/Portfolio';
-import About from './components/About';
+import Gallery from './components/Gallery';
 import ProjectPlanner from './components/ProjectPlanner';
 
 export default function App() {
@@ -58,7 +57,7 @@ export default function App() {
   useEffect(() => {
     const handleScroll = () => {
       const scrollY = window.scrollY;
-      const sections = ['services', 'portfolio', 'about', 'contact-planner'];
+      const sections = ['services', 'portfolio', 'contact-planner'];
       
       // If we are near the top, mark as hero
       if (scrollY < 200) {
@@ -238,29 +237,26 @@ export default function App() {
       {/* CORE CAPABILITIES GRID SECTION */}
       <Services />
 
-      {/* PORTFOLIO WORKS SHOWCASE */}
-      <Portfolio />
+      {/* BENTO PORTFOLIO SHOWCASE */}
+      <Gallery />
 
-      {/* ABOUT DIGITAL FOUNDRY NARRATIVE */}
-      <About />
-
-      {/* INTERACTIVE COMPREHENSIVE PROJECT BLUEPRINT PLANNER */}
-      <section id="contact-planner" className="relative py-28 px-4 bg-surface-container/30 border-t border-border-subtle z-10">
+      {/* CONTACT & CONSULTATION SECTION */}
+      <section id="contact-planner" className="relative py-24 px-4 bg-surface-container/20 border-t border-border-subtle z-10">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <span className="font-sans text-xs font-semibold uppercase tracking-widest text-brand-teal bg-brand-teal/10 px-3 py-1 rounded-full">
-              Project Starter
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-3.5 py-1.5 rounded-full border border-emerald-500/20">
+              Konsultasi 100% Gratis
             </span>
-            <h2 className="font-display font-bold text-3xl md:text-5xl text-text-primary mt-4 tracking-tight">
-              Ready to <span className="text-gradient">Architect?</span>
+            <h2 className="font-display font-bold text-3xl md:text-5xl text-text-primary mt-3 tracking-tight">
+              Konsultasi & Diskusi <span className="text-gradient">Proyek Gratis</span>
             </h2>
-            <p className="font-sans text-text-secondary mt-4 text-sm md:text-base leading-relaxed">
-              Skip standard meeting taglines. Feed our system with your ideas, budget constraints, and expectations to generate an automated technical proposal blueprint instantly.
+            <p className="text-sm md:text-base text-text-secondary mt-3 leading-relaxed">
+              Konsultasikan kebutuhan teknis, estimasi anggaran, dan arsitektur perangkat lunak Anda <span className="font-semibold text-brand-teal">100% gratis tanpa komitmen apapun</span>.
             </p>
           </div>
 
-          {/* Planner component */}
+          {/* Contact component */}
           <ProjectPlanner />
         </div>
       </section>
@@ -294,10 +290,9 @@ export default function App() {
           <div className="space-y-4">
             <h4 className="font-display text-xs font-bold uppercase tracking-widest text-text-primary">System Index</h4>
             <ul className="space-y-2 text-xs font-sans text-gray-500">
-              <li><button onClick={() => navigateToSection('services')} className="hover:text-brand-teal transition-colors cursor-pointer text-left">Services Index</button></li>
-              <li><button onClick={() => navigateToSection('portfolio')} className="hover:text-brand-teal transition-colors cursor-pointer text-left">Portfolio Registry</button></li>
-              <li><button onClick={() => navigateToSection('about')} className="hover:text-brand-teal transition-colors cursor-pointer text-left">Capabilities Audit</button></li>
-              <li><button onClick={() => navigateToSection('contact')} className="hover:text-brand-teal transition-colors cursor-pointer text-left">Blueprint Planner</button></li>
+              <li><button onClick={() => navigateToSection('services')} className="hover:text-brand-teal transition-colors cursor-pointer text-left">Services</button></li>
+              <li><button onClick={() => navigateToSection('portfolio')} className="hover:text-brand-teal transition-colors cursor-pointer text-left">Portfolio</button></li>
+              <li><button onClick={() => navigateToSection('contact')} className="hover:text-brand-teal transition-colors cursor-pointer text-left">Contact</button></li>
             </ul>
           </div>
 
