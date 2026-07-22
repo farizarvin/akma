@@ -62,18 +62,16 @@ export default function Portfolio() {
 
       <div className="max-w-7xl mx-auto">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
-          <div className="max-w-2xl">
-            <span className="font-sans text-xs font-semibold uppercase tracking-widest text-brand-green bg-brand-green/10 px-3 py-1 rounded-full">
-              Selected Work
-            </span>
-            <h2 className="font-display font-bold text-3xl md:text-5xl text-text-primary mt-4 tracking-tight">
-              Engineered for <span className="text-gradient">Measurable Impact</span>
-            </h2>
-            <p className="font-sans text-text-secondary mt-4 text-sm md:text-base leading-relaxed">
-              We do not build speculative products. Every line of code is measured by its latency, safety boundaries, and the performance value it drives to our clients.
-            </p>
-          </div>
+        <div className="text-center max-w-2xl mx-auto mb-16">
+          <span className="font-sans text-xs font-semibold uppercase tracking-widest text-brand-green bg-brand-green/10 px-3 py-1 rounded-full">
+            Selected Work
+          </span>
+          <h2 className="font-display font-bold text-3xl md:text-5xl text-text-primary mt-4 tracking-tight">
+            Engineered for <span className="text-gradient">Measurable Impact</span>
+          </h2>
+          <p className="font-sans text-text-secondary mt-4 text-sm md:text-base leading-relaxed">
+            We do not build speculative products. Every line of code is measured by its latency, safety boundaries, and the performance value it drives to our clients.
+          </p>
         </div>
 
         {/* Portfolio Cards Grid */}

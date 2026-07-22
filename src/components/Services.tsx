@@ -5,161 +5,156 @@
 
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { 
-  Code2, 
-  Cpu, 
-  Smartphone, 
-  Sparkles, 
-  ArrowUpRight, 
-  CloudLightning 
-} from 'lucide-react';
-import { ServiceItem } from '../types';
+import { Layers, Smartphone, Cpu, ShoppingCart, Building2, type LucideIcon } from 'lucide-react';
 
-const SERVICES_DATA: ServiceItem[] = [
+interface ServiceCategory {
+  id: string;
+  name: string;
+  icon: LucideIcon;
+  dotColor: string;
+  textColor: string;
+  services: string[];
+}
+
+const SERVICES_DATA: ServiceCategory[] = [
   {
-    id: 'core-eng',
-    title: 'Bespoke Software Engineering',
-    description: 'We construct high-integrity backend architectures, resilient microservices, and distributed systems designed for infinite scalability and ultra-low latency.',
-    iconName: 'Code2',
-    techTags: ['Go', 'Rust', 'TypeScript', 'gRPC', 'Kubernetes'],
-    category: 'engineering',
-    featured: true
+    id: 'web-saas',
+    name: 'Web SaaS',
+    icon: Layers,
+    dotColor: 'bg-brand-teal',
+    textColor: 'text-brand-teal',
+    services: ['Full-Stack SaaS Platform', 'Subscription & Billing System', 'Admin Dashboard', 'API & Third-Party Integrations', 'Multi-Tenant Architecture']
   },
   {
-    id: 'ai-automation',
-    title: 'Cognitive AI & Automation',
-    description: 'Empower your operations with state-of-the-art LLM orchestration, intelligent agent architectures, predictive data models, and computer vision.',
-    iconName: 'Cpu',
-    techTags: ['Gemini Pro', 'PyTorch', 'Vector Search', 'LangChain'],
-    category: 'strategy',
-    featured: true
+    id: 'mobile-app',
+    name: 'Mobile App',
+    icon: Smartphone,
+    dotColor: 'bg-orange-500',
+    textColor: 'text-orange-600 dark:text-orange-400',
+    services: ['Full-Stack Mobile App', 'iOS Native Development', 'Android Native Development', 'Cross-Platform (React Native)', 'App Store Deployment']
   },
   {
-    id: 'high-perf-web',
-    title: 'High-Performance Platforms',
-    description: 'Fast-loading, accessibility-rigorous, and structurally pristine front-end apps built using React and native compile targets.',
-    iconName: 'Smartphone',
-    techTags: ['React 19', 'Vite', 'Tailwind v4', 'iOS/Android'],
-    category: 'engineering',
-    featured: false
+    id: 'ai-core',
+    name: 'AI Core',
+    icon: Cpu,
+    dotColor: 'bg-purple-500',
+    textColor: 'text-purple-600 dark:text-purple-400',
+    services: ['End-to-End AI Product', 'LLM Chatbot Integration', 'Computer Vision System', 'Predictive Analytics', 'Vector Search & RAG Pipeline']
   },
   {
-    id: 'product-design',
-    title: 'Kinetic Brand Systems',
-    description: 'Design language mapping that aligns product architecture with your visual identity. Interactive fluid design systems built for developers.',
-    iconName: 'Sparkles',
-    techTags: ['Figma API', 'Design Tokens', 'Tailwind Theme', 'Motion'],
-    category: 'design',
-    featured: false
+    id: 'e-commerce',
+    name: 'E-Commerce',
+    icon: ShoppingCart,
+    dotColor: 'bg-brand-green',
+    textColor: 'text-brand-green',
+    services: ['Full Online Store Build', 'Payment Gateway Integration', 'Inventory & Order Management', 'Headless Commerce Storefront', 'Marketplace Platform']
+  },
+  {
+    id: 'enterprise',
+    name: 'Enterprise',
+    icon: Building2,
+    dotColor: 'bg-indigo-500',
+    textColor: 'text-indigo-600 dark:text-indigo-400',
+    services: ['Enterprise System Modernization', 'Microservices Migration', 'Legacy System Integration', 'High-Availability Infrastructure', 'Security & Compliance Audit']
   }
 ];
 
-const iconMap: Record<string, React.ComponentType<any>> = {
-  Code2,
-  Cpu,
-  Smartphone,
-  Sparkles
-};
-
 export default function Services() {
-  const [activeCategory, setActiveCategory] = useState<'all' | 'engineering' | 'design' | 'strategy'>('all');
+  const [activeCategory, setActiveCategory] = useState<string>('all');
 
-  const filteredServices = SERVICES_DATA.filter(service => 
-    activeCategory === 'all' || service.category === activeCategory
+  const filteredCategories = SERVICES_DATA.filter(
+    cat => activeCategory === 'all' || cat.id === activeCategory
   );
 
   return (
     <section id="services" className="relative py-28 px-4 max-w-7xl mx-auto z-10">
-      {/* Background radial accent */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-brand-teal/5 blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[420px] bg-brand-teal/5 blur-[140px] rounded-full pointer-events-none" />
 
-      {/* Header */}
-      <div className="text-center max-w-3xl mx-auto mb-16">
-        <span className="font-sans text-xs font-semibold uppercase tracking-widest text-brand-teal bg-brand-teal/10 px-3 py-1 rounded-full">
-          Core Capabilities
-        </span>
-        <h2 className="font-display font-bold text-3xl md:text-5xl dark:text-white text-text-primary mt-4 tracking-tight">
-          Engineering the <span className="text-gradient">Next Dimension</span> of Software
-        </h2>
-        <p className="font-sans dark:text-gray-400 text-text-secondary mt-4 text-base md:text-lg leading-relaxed">
-          We combine structural rigidity with fluid performance to deliver products that redefine corporate and consumer expectations.
-        </p>
-
-        {/* Filter Chips */}
-        <div className="flex flex-wrap justify-center gap-2 mt-8">
-          {(['all', 'engineering', 'design', 'strategy'] as const).map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`px-4 py-1.5 rounded-full text-xs font-display font-medium tracking-wide border transition-all duration-300 capitalize cursor-pointer
-                ${activeCategory === cat
-                  ? 'bg-gradient-to-r from-brand-teal to-brand-green text-white border-transparent shadow-[0_4px_15px_rgba(19,132,165,0.25)]'
-                  : 'bg-surface-card-grad-start text-text-secondary border-border-subtle hover:text-text-primary hover:border-brand-teal/30'
-                }`}
-            >
-              {cat === 'all' ? 'All Services' : cat}
-            </button>
-          ))}
+      <div className="relative">
+        {/* Section Header */}
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <span className="font-sans text-xs font-semibold uppercase tracking-widest text-brand-teal bg-brand-teal/10 px-3 py-1 rounded-full">
+            Full-Stack Systems
+          </span>
+          <h2 className="font-display font-bold text-3xl md:text-5xl text-text-primary mt-4 tracking-tight">
+            Systems We Build, <span className="text-gradient">End to End</span>
+          </h2>
+          <p className="font-sans text-text-secondary mt-4 text-sm md:text-base leading-relaxed">
+            From a complete platform build to a single focused engagement, every service below can stand alone or combine into one delivery.
+          </p>
         </div>
-      </div>
 
-      {/* Bento Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {filteredServices.map((service, index) => {
-          const IconComponent = iconMap[service.iconName] || Code2;
-          return (
-            <motion.div
-              layout
-              key={service.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-50px' }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className={`group relative rounded-2xl bg-gradient-to-b from-surface-card-grad-start to-surface-card-grad-end border border-border-subtle p-8 overflow-hidden flex flex-col justify-between hover:border-brand-teal/40 shadow-level-1 hover:shadow-level-2 transition-all duration-500
-                ${service.featured ? 'md:col-span-2 md:p-10' : ''}`}
+        {/* Tab Navigation Filter */}
+        <div className="flex justify-center mb-10 overflow-x-auto no-scrollbar">
+          <div className="inline-flex items-center gap-1.5 p-1 rounded-xl bg-surface-container/60 border border-border-subtle max-w-full">
+            <button
+              onClick={() => setActiveCategory('all')}
+              aria-pressed={activeCategory === 'all'}
+              className={`min-h-11 px-4 rounded-lg text-xs md:text-sm font-medium transition-all whitespace-nowrap cursor-pointer ${
+                activeCategory === 'all'
+                  ? 'bg-surface-card text-text-primary shadow-sm border border-border-subtle font-semibold'
+                  : 'text-text-secondary hover:text-text-primary'
+              }`}
             >
-              {/* Highlight Gradient Border on Hover */}
-              <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-brand-teal to-brand-green transform -translate-x-full group-hover:translate-x-0 transition-transform duration-500" />
+              All Services
+            </button>
+            {SERVICES_DATA.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => setActiveCategory(cat.id)}
+                aria-pressed={activeCategory === cat.id}
+                className={`min-h-11 inline-flex items-center gap-2 px-3.5 rounded-lg text-xs md:text-sm font-medium transition-all whitespace-nowrap cursor-pointer ${
+                  activeCategory === cat.id
+                    ? 'bg-surface-card text-text-primary shadow-sm border border-border-subtle font-semibold'
+                    : 'text-text-secondary hover:text-text-primary'
+                }`}
+              >
+                <span className={`w-2 h-2 rounded-full shrink-0 ${cat.dotColor}`} />
+                {cat.name}
+              </button>
+            ))}
+          </div>
+        </div>
 
-              <div>
-                {/* Icon Circle */}
-                <div className="flex items-center justify-between mb-6">
-                  <div className="w-12 h-12 rounded-xl bg-brand-teal/10 border border-brand-teal/20 flex items-center justify-center text-brand-teal group-hover:bg-brand-teal group-hover:text-white transition-all duration-500 group-hover:scale-105 group-hover:shadow-[0_0_15px_rgba(19,132,165,0.4)]">
-                    <IconComponent size={22} className="group-hover:rotate-6 transition-transform" />
+        {/* Services Grid — centered flex-wrap so a leftover row never hugs the left edge */}
+        <div className="flex flex-wrap justify-center gap-6">
+          {filteredCategories.map((cat, index) => {
+            const Icon = cat.icon;
+            return (
+              <motion.div
+                key={cat.id}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-100px' }}
+                transition={{ duration: 0.5, delay: index * 0.08 }}
+                className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] text-left bg-gradient-to-b from-surface-card-grad-start to-surface-card-grad-end border border-border-subtle rounded-3xl p-6 shadow-level-1 hover:shadow-level-2 hover:border-brand-teal/30 transition-all duration-500"
+              >
+                <div className="flex items-center gap-3 mb-4">
+                  <div className={`w-10 h-10 shrink-0 rounded-xl bg-current/10 flex items-center justify-center ${cat.textColor}`}>
+                    <Icon size={18} />
                   </div>
-                  <div className="text-text-muted group-hover:text-text-primary transition-colors duration-300">
-                    <ArrowUpRight size={20} className="transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                  </div>
+                  <h3 className={`font-display text-sm font-bold uppercase tracking-wider ${cat.textColor}`}>
+                    {cat.name}
+                  </h3>
                 </div>
-
-                <h3 className="font-display font-semibold text-xl md:text-2xl text-text-primary tracking-tight group-hover:text-brand-teal transition-colors">
-                  {service.title}
-                </h3>
-                
-                <p className="font-sans text-text-secondary mt-3 text-sm md:text-base leading-relaxed">
-                  {service.description}
-                </p>
-              </div>
-
-              {/* Service Tech Chips (Dynamic with 10% opacity) */}
-              <div className="mt-8">
                 <div className="flex flex-wrap gap-2">
-                  {service.techTags.map((tag) => (
+                  {cat.services.map((service) => (
                     <span
-                      key={tag}
-                      className="px-2.5 py-1 rounded-full text-xs font-sans font-medium tracking-wide bg-brand-teal/10 text-brand-teal border border-brand-teal/10 transition-colors hover:bg-brand-teal/20"
+                      key={service}
+                      className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-surface-container text-text-primary border border-border-subtle/60 hover:border-brand-teal/30 transition-colors"
                     >
-                      {tag}
+                      {service}
                     </span>
                   ))}
                 </div>
-              </div>
+              </motion.div>
+            );
+          })}
+        </div>
 
-              {/* Decorative faint background vector */}
-              <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-gradient-to-tr from-brand-green/5 to-transparent rounded-full blur-2xl group-hover:scale-125 transition-transform duration-700 pointer-events-none" />
-            </motion.div>
-          );
-        })}
+        <p className="text-xs italic text-text-muted mt-10 text-center">
+          + and many more system builds available on request
+        </p>
       </div>
     </section>
   );

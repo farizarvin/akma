@@ -25,50 +25,22 @@ const BORDER_DARK = 'linear-gradient(to right, rgba(64,160,192,0.32), rgba(92,18
 const BORDER_LIGHT = 'linear-gradient(to right, rgba(19,132,165,0.18), rgba(51,188,103,0.18))';
 
 // ── Shared capsule border wrapper ──────────────────────────────
+// Border/shadow stay constant; visibility of the whole capsule is controlled
+// by the parent's opacity instead, so there is a single fade timeline per
+// element (no independent transforms fighting each other).
 function CapsuleWrap({
-  theme, shadow = true, children, progressVal,
-}: { theme: string; shadow?: boolean; children: React.ReactNode; progressVal?: any }) {
-  // Linearly transition border and shadow colors out to transparent as scroll progress advances
-  const borderOpacity = progressVal 
-    ? useTransform(progressVal, [0, 0.45], [1, 0]) 
-    : 1;
-
-  const shadowOpacity = progressVal 
-    ? useTransform(progressVal, [0, 0.35], [0.07, 0]) 
-    : 0.07;
-
-  const borderStyle = progressVal
-    ? useTransform(
-        progressVal,
-        [0, 0.45],
-        [
-          theme === 'dark' ? BORDER_DARK : BORDER_LIGHT,
-          'linear-gradient(to right, rgba(0,0,0,0), rgba(0,0,0,0))'
-        ]
-      )
-    : (theme === 'dark' ? BORDER_DARK : BORDER_LIGHT);
-
-  const shadowStyle = progressVal
-    ? useTransform(
-        progressVal,
-        [0, 0.35],
-        [
-          `0 6px 28px rgba(0,0,0,0.07)`,
-          `0 0px 0px rgba(0,0,0,0)`
-        ]
-      )
-    : (shadow ? `0 6px 28px rgba(0,0,0,0.07)` : 'none');
-
+  theme, shadow = true, children,
+}: { theme: string; shadow?: boolean; children: React.ReactNode }) {
   return (
-    <motion.div
+    <div
       className="p-[1px] rounded-full"
-      style={{ 
-        background: borderStyle,
-        boxShadow: shadowStyle
+      style={{
+        background: theme === 'dark' ? BORDER_DARK : BORDER_LIGHT,
+        boxShadow: shadow ? '0 6px 28px rgba(0,0,0,0.07)' : 'none',
       }}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -91,38 +63,22 @@ export default function Navbar({
     mass: 0.5,
   });
 
-  // Track boolean state for pointer-events and content swap
+  // Track boolean state for pointer-events on the now-invisible side capsules
   useEffect(() => {
-    return progress.on('change', (v) => setIsScrolled(v > 0.85));
+    return progress.on('change', (v) => setIsScrolled(v > 0.5));
   }, [progress]);
 
   // ── Derived motion values ───────────────────────────────────
-  // Fade out standalone capsules immediately at the end of the slide, no lingering half-opacity blur
-  const sideOpacity  = useTransform(progress, [0, 0.8, 0.85], [1, 1, 0]);
-  
-  // Calculate window width safely
-  const [winWidth, setWinWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1200);
-  
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const handleResize = () => setWinWidth(window.innerWidth);
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  // Side capsules simply fade out in place — they never move, so they can
+  // never cross paths with (and overlap) the center capsule's content.
+  const sideOpacity = useTransform(progress, [0, 0.5], [1, 0]);
 
-  // Distance from screen edges to center capsule edge
-  // Kapsul kiri ada di px-8 (32px) dari kiri. Lebarnya ~120px. 
-  // Center ada di 50% layar. Maka jarak geser kiri ke kanan = (winWidth / 2) - padding - half-capsule.
-  const slideDistanceLeft = winWidth / 2 - 32 - 60;
-  const slideDistanceRight = winWidth / 2 - 32 - 60;
-
-  const leftX        = useTransform(progress, [0, 0.85], [0, slideDistanceLeft]);
-  const rightX       = useTransform(progress, [0, 0.85], [0, -slideDistanceRight]);
-
-  // Wings that grow inside the center capsule only at the very end of scroll
-  const wingOpacity      = useTransform(progress, [0.85, 0.98, 1], [0, 0, 1]);
-  const logoWingW        = useTransform(progress, [0.85, 1], [0, 158]);
-  const actionsWingW     = useTransform(progress, [0.85, 1], [0, 128]);
+  // Wings grow inside the center capsule on the same overall timeline. Any
+  // overlap in time with the side fade-out is fine since they live in a
+  // different screen position (center vs. edges), so nothing can collide.
+  const wingOpacity  = useTransform(progress, [0.2, 0.7], [0, 1]);
+  const logoWingW    = useTransform(progress, [0.2, 0.7], [0, 158]);
+  const actionsWingW = useTransform(progress, [0.2, 0.7], [0, 128]);
 
   // Inner padding/gap of center capsule (contracts slightly to make room for wings)
   const innerPx = useTransform(progress, [0, 1], [28, 14]);
@@ -188,20 +144,17 @@ export default function Navbar({
 
         {/* ════ LEFT: Logo Capsule ════ */}
         <motion.div
-          style={{
-            opacity: sideOpacity,
-            x: leftX,
-          }}
+          style={{ opacity: sideOpacity }}
           className={isScrolled ? 'pointer-events-none' : 'pointer-events-auto'}
         >
-          <CapsuleWrap theme={theme} shadow={false} progressVal={progress}>
+          <CapsuleWrap theme={theme} shadow={false}>
             <motion.div
               className="flex items-center gap-2.5 px-4 rounded-full h-[36px] justify-center"
-              style={{ 
+              style={{
                 backgroundColor: glassBg,
                 // Dynamically fade out the backdrop filter blur as it nears the center
-                backdropFilter: useTransform(progress, [0, 0.7], ['blur(16px)', 'blur(0px)']),
-                WebkitBackdropFilter: useTransform(progress, [0, 0.7], ['blur(16px)', 'blur(0px)'])
+                backdropFilter: useTransform(progress, [0, 0.5], ['blur(16px)', 'blur(0px)']),
+                WebkitBackdropFilter: useTransform(progress, [0, 0.5], ['blur(16px)', 'blur(0px)'])
               }}
             >
               <img
@@ -295,20 +248,17 @@ export default function Navbar({
 
         {/* ════ RIGHT: Actions Capsule ════ */}
         <motion.div
-          style={{
-            opacity: sideOpacity,
-            x: rightX,
-          }}
+          style={{ opacity: sideOpacity }}
           className={isScrolled ? 'pointer-events-none' : 'pointer-events-auto'}
         >
-          <CapsuleWrap theme={theme} shadow={false} progressVal={progress}>
+          <CapsuleWrap theme={theme} shadow={false}>
             <motion.div
               className="flex items-center gap-2.5 px-4 rounded-full h-[36px] justify-center"
-              style={{ 
+              style={{
                 backgroundColor: glassBg,
                 // Dynamically fade out the backdrop filter blur as it nears the center
-                backdropFilter: useTransform(progress, [0, 0.7], ['blur(16px)', 'blur(0px)']),
-                WebkitBackdropFilter: useTransform(progress, [0, 0.7], ['blur(16px)', 'blur(0px)'])
+                backdropFilter: useTransform(progress, [0, 0.5], ['blur(16px)', 'blur(0px)']),
+                WebkitBackdropFilter: useTransform(progress, [0, 0.5], ['blur(16px)', 'blur(0px)'])
               }}
             >
               <LangButtons />

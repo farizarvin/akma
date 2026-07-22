@@ -66,21 +66,21 @@ export default function About() {
       {/* Background visual element */}
       <div className="absolute -bottom-20 left-10 w-96 h-96 bg-brand-teal/5 blur-[100px] rounded-full pointer-events-none" />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
-        {/* Left column: Text Content & Values */}
-        <div className="lg:col-span-6 space-y-8">
-          <div>
-            <span className="font-sans text-xs font-semibold uppercase tracking-widest text-brand-teal bg-brand-teal/10 px-3 py-1 rounded-full">
-              Digital Craftsmanship
-            </span>
-            <h2 className="font-display font-bold text-3xl md:text-5xl text-text-primary mt-4 tracking-tight">
-              Decoupling Code from <span className="text-gradient">Compromise</span>
-            </h2>
-            <p className="font-sans text-text-secondary mt-6 text-sm md:text-base leading-relaxed">
-              At Kinetic Logic, we reject the notion that software must either be fast-tracked or robust. True engineering discipline accommodates both. We build secure, production-grade applications with modular structures, enabling fast iteration without introducing technical debt.
-            </p>
-          </div>
+      <div className="text-center max-w-2xl mx-auto mb-16">
+        <span className="font-sans text-xs font-semibold uppercase tracking-widest text-brand-teal bg-brand-teal/10 px-3 py-1 rounded-full">
+          Digital Craftsmanship
+        </span>
+        <h2 className="font-display font-bold text-3xl md:text-5xl text-text-primary mt-4 tracking-tight">
+          Decoupling Code from <span className="text-gradient">Compromise</span>
+        </h2>
+        <p className="font-sans text-text-secondary mt-4 text-sm md:text-base leading-relaxed">
+          At Kinetic Logic, we reject the notion that software must either be fast-tracked or robust. True engineering discipline accommodates both. We build secure, production-grade applications with modular structures, enabling fast iteration without introducing technical debt.
+        </p>
+      </div>
 
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+        {/* Left column: Values & Proof */}
+        <div className="lg:col-span-6 space-y-8">
           {/* Key Value Points */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="flex gap-4">
